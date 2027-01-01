@@ -1,6 +1,6 @@
 'use strict';
-const CACHE_NAME = 'domislink-travel-shell-v5';
-const SHELL = ['/', '/index.html', '/manifest.json', '/favicon.svg', '/app.js', '/planner.js', '/pwa-icon.svg', '/checklist-locale.mjs', '/vendor/locales.mjs', '/vendor/locale-bundles.mjs'];
+const CACHE_NAME = 'domislink-travel-shell-v6';
+const SHELL = ['/', '/index.html', '/manifest.json', '/favicon.svg', '/app.js', '/planner.js', '/planner.js?v=8240e99', '/pwa-icon.svg', '/checklist-locale.mjs', '/vendor/locales.mjs', '/vendor/locale-bundles.mjs'];
 const SHELL_PATHS = new Set(SHELL);
 
 self.addEventListener('install', event => {
@@ -13,7 +13,7 @@ self.addEventListener('activate', event => {
 });
 self.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.search || request.headers.has('Authorization') || !SHELL_PATHS.has(url.pathname)) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('Authorization') || !SHELL_PATHS.has(url.pathname + url.search)) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     try {

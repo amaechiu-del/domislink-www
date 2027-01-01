@@ -27,7 +27,7 @@ test('PWA assets exist and cache scope is explicit',()=>{
   assert.equal(manifest.display,'standalone'); assert.equal(manifest.scope,'/'); assert.equal(manifest.start_url,'/');
   for(const icon of manifest.icons)assert.ok(fs.statSync(path.join(__dirname,'..',icon.src)).isFile());
   assert.match(sw,/url\.origin !== self\.location\.origin/);
-  assert.match(sw,/Authorization/);assert.match(sw,/!SHELL_PATHS\.has\(url\.pathname\)/);
+  assert.match(sw,/Authorization/);assert.match(sw,/!SHELL_PATHS\.has\(url\.pathname \+ url\.search\)/);
   assert.match(sw,/no-store\|private/);assert.match(sw,/await fetch\(request/);
 });
 function element() {
@@ -67,7 +67,7 @@ test('fixed checklist HTML, export and public offline cache agree exactly',()=>{
  const ids=[...html.matchAll(/data-checklist-id="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(ids,tasks.map(t=>t.id));
  for(const task of tasks)assert.ok(html.includes(task.label));
- assert.match(html,/src="\/planner.js" defer/);assert.match(sw,/'\/planner.js'/);
+ assert.match(html,/src="\/planner.js\?v=8240e99" defer/);assert.match(sw,/'\/planner.js'/);
  assert.match(html,/Only checkmarks and your checklist language choice are stored/);assert.doesNotMatch(read('planner.js'),/\bfetch\s*\(|navigator\.sendBeacon/);
  assert.match(exportText(['route']),/\[x\] Confirm destination/);
  assert.match(exportText(['route']),/1 of 12 complete/);
