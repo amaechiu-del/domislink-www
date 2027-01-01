@@ -784,6 +784,11 @@
             <p data-travel-msg="intro">Prepare before departure, then check off tasks as you complete them. This is a personal planning aid, not a booking or official eligibility check.</p>
         </div>
         <div class="checklist-language" hidden id="checklist-language-panel"><label for="checklist-language" data-travel-msg="language">Checklist language</label><select id="checklist-language" disabled><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option></select><small id="checklist-language-status" role="status" aria-live="polite"></small></div>
+        <aside class="checklist-summary" id="vpass-reminder" aria-labelledby="vpass-heading" lang="en">
+            <h3 id="vpass-heading" data-vpass-msg="vpass.title">Flying within Nigeria? FAAN vPASS</h3>
+            <p data-vpass-msg="vpass.notice">Passenger verification for scheduled domestic flights was announced to begin on 1 January 2027, initially in Lagos and Abuja. Confirm the current requirements at your departure airport with your airline. Enrol once using the official vPASS app or authorised airport enrolment. Do not enter identity details here.</p>
+            <a style="color:var(--mars-yellow);text-decoration:underline" href="https://faan.gov.ng/events/vpass-passenger-verification-system-faqs/" referrerpolicy="no-referrer" data-vpass-msg="vpass.link">Read the official FAAN vPASS guidance</a>
+        </aside>
         <div class="checklist-summary">
             <label for="checklist-progress" id="checklist-count">0 of 12 complete</label>
             <progress id="checklist-progress" value="0" max="12">0 of 12</progress>
@@ -1063,6 +1068,6 @@
     </div>
     
     <script src="/app.js" defer></script>
-    <script src="/planner.js?v=8240e99" defer></script>
+    <script src="/planner.js?v=vpass20270101" defer></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 'use strict';
-const CACHE_NAME = 'domislink-travel-shell-v7';
-const SHELL = ['/', '/index.html', '/manifest.json', '/favicon.svg', '/app.js', '/planner.js', '/planner.js?v=8240e99', '/pwa-icon.svg', '/checklist-locale.mjs', '/vendor/locales.mjs', '/vendor/locale-bundles.mjs'];
+const CACHE_NAME = 'domislink-travel-shell-v8';
+const SHELL = ['/', '/index.html', '/manifest.json', '/favicon.svg', '/app.js', '/planner.js', '/planner.js?v=vpass20270101', '/pwa-icon.svg', '/checklist-locale.mjs', '/vendor/locales.mjs', '/vendor/locale-bundles.mjs'];
 const SHELL_PATHS = new Set(SHELL);
 
 self.addEventListener('install', event => {

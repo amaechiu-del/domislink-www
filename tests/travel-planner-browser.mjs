@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {resolve,dirname,extname} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const expected=['/','/index.html','/manifest.json','/favicon.svg','/app.js','/planner.js','/planner.js?v=8240e99','/pwa-icon.svg','/sw.js','/checklist-locale.mjs','/vendor/locales.mjs','/vendor/locale-bundles.mjs'];
+const expected=['/','/index.html','/manifest.json','/favicon.svg','/app.js','/planner.js','/planner.js?v=vpass20270101','/pwa-icon.svg','/sw.js','/checklist-locale.mjs','/vendor/locales.mjs','/vendor/locale-bundles.mjs'];
 const types={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.json':'application/json','.svg':'image/svg+xml'};
 const seen=[];
 const server=createServer((req,res)=>{const url=new URL(req.url,'http://local.invalid'),route=url.pathname;seen.push(route+url.search);if(!expected.includes(route+url.search)){res.writeHead(404);res.end();return}const file=resolve(root,route==='/'?'index.html':route.slice(1));res.writeHead(200,{'content-type':types[extname(file)]});res.end(readFileSync(file));});
@@ -38,7 +38,7 @@ try{
  assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key),{schema:1,done:['route','times']});
  pass('reload persists only fixed item IDs');
  await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
- assert.deepEqual(await page.evaluate(async()=> (await (await caches.open('domislink-travel-shell-v7')).keys()).map(x=>{const url=new URL(x.url);return url.pathname+url.search}).sort()),expected.filter(x=>x!=='/sw.js').sort());
+ assert.deepEqual(await page.evaluate(async()=> (await (await caches.open('domislink-travel-shell-v8')).keys()).map(x=>{const url=new URL(x.url);return url.pathname+url.search}).sort()),expected.filter(x=>x!=='/sw.js').sort());
  await context.setOffline(true);await page.reload();await page.getByRole('checkbox',{name:'Review planned transport and accommodation costs'}).check();assert.equal(await page.locator('#checklist-count').textContent(),'3 of 12 complete');await page.reload();assert.equal(await page.locator('#checklist-count').textContent(),'3 of 12 complete');
  pass('public shell and checklist work offline, including save and reload');
  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Download checklist'}).click();const file=await dl;const content=readFileSync(await file.path(),'utf8');
@@ -63,6 +63,9 @@ try{
  assert.equal(await page.locator('html').getAttribute('lang'),'en');
  assert.equal(await page.locator('#checklist-count').textContent(),'2 sur 12 terminées');
  assert.equal(await page.getByRole('checkbox',{name:'Confirmer la destination et l’itinéraire prévu'}).isChecked(),true);
+ assert.equal(await page.locator('#vpass-reminder').getAttribute('lang'),'fr');
+ assert.match(await page.locator('#vpass-heading').textContent(),/Vol intérieur/);
+ assert.equal(await page.locator('#vpass-reminder a').getAttribute('href'),"https://faan.gov.ng/events/vpass-passenger-verification-system-faqs/");
  assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),unchanged);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
  await page.locator('#checklist-language').selectOption('es');
@@ -71,9 +74,11 @@ try{
  await context.setOffline(true);await page.reload();await page.locator('#checklist-language:not([disabled])').waitFor();
  assert.equal(await page.locator('#checklist-language').inputValue(),'es');
  assert.equal(await page.locator('#checklist-count').textContent(),'2 de 12 completadas');
+ assert.match(await page.locator('#vpass-heading').textContent(),/Vuelo nacional/);
+ assert.equal(await page.locator('#vpass-reminder').getAttribute('lang'),'es');
  const localizedDownload=page.waitForEvent('download');await page.locator('#checklist-download').click();
  const localized=readFileSync(await (await localizedDownload).path(),'utf8');
- assert.match(localized,/\[x\] Confirmar el destino/);assert.match(localized,/no confirma el derecho a viajar/);
+ assert.match(localized,/\[x\] Confirmar el destino/);assert.match(localized,/no confirma el derecho a viajar/);assert.match(localized,/FAAN vPASS/);assert.ok(localized.includes("https://faan.gov.ng/events/vpass-passenger-verification-system-faqs/"));
  await page.locator('#checklist-language').selectOption('en');
  await context.setOffline(false);pass('localized EN/FR/ES checklist at 320px preserves exact progress and supports offline Spanish export');
  const mixed=await browser.newContext({viewport:{width:320,height:900}});
@@ -87,7 +92,7 @@ try{
  await missing.route('**/*',route=>route.request().url().endsWith('/checklist-locale.mjs')?route.abort():route.request().url().startsWith(base)?route.continue():route.abort());
  const missingPage=await missing.newPage();missingPage.on('pageerror',e=>errors.push(e.message));await missingPage.goto(base);
  await missingPage.getByRole('checkbox',{name:'Confirm destination and planned route'}).check();assert.equal(await missingPage.locator('#checklist-count').textContent(),'1 of 12 complete');
- assert.equal(await missingPage.locator('#checklist-language-panel').isHidden(),true);await missing.close();
+ assert.equal(await missingPage.locator('#checklist-language-panel').isHidden(),true);assert.match(await missingPage.locator('#vpass-heading').textContent(),/Flying within Nigeria/);await missing.close();
  pass('mixed old shell and missing locale asset preserve English checklist without JS errors');
 
  await page.evaluate(key=>localStorage.setItem(key,'corrupted original bytes'),key);await page.reload();
@@ -97,7 +102,7 @@ try{
  assert.equal(await page.locator('#checklist-count').textContent(),'1 of 12 complete');
  pass('malformed storage preserved, session-only checkmarks remain usable');
  const nojs=await browser.newContext({javaScriptEnabled:false});await nojs.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());const no=await nojs.newPage();
- await no.goto(base+'/#travel-checklist');assert.equal(await no.getByRole('heading',{name:'Travel readiness checklist'}).count(),1);assert.equal(await no.getByRole('checkbox',{name:'Confirm destination and planned route'}).isDisabled(),true);await nojs.close();
+ await no.goto(base+'/#travel-checklist');assert.equal(await no.getByRole('heading',{name:'Travel readiness checklist'}).count(),1);assert.equal(await no.getByRole('checkbox',{name:'Confirm destination and planned route'}).isDisabled(),true);assert.match(await no.locator('#vpass-heading').textContent(),/Flying within Nigeria/);await nojs.close();
  assert.deepEqual(errors,[]);assert.ok(seen.every(path=>expected.includes(path)||path==='/favicon.ico'));
  pass('no JavaScript fallback shows checklist; no private/API requests or page errors');
  console.log('Travel checklist browser acceptance:',tests+'/'+tests);

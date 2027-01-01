@@ -67,7 +67,7 @@ test('fixed checklist HTML, export and public offline cache agree exactly',()=>{
  const ids=[...html.matchAll(/data-checklist-id="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(ids,tasks.map(t=>t.id));
  for(const task of tasks)assert.ok(html.includes(task.label));
- assert.match(html,/src="\/planner.js\?v=8240e99" defer/);assert.match(sw,/'\/planner.js'/);
+ assert.match(html,/src="\/planner.js\?v=vpass20270101" defer/);assert.match(sw,/'\/planner.js'/);
  assert.match(html,/Only checkmarks and your checklist language choice are stored/);assert.doesNotMatch(read('planner.js'),/\bfetch\s*\(|navigator\.sendBeacon/);
  assert.match(exportText(['route']),/\[x\] Confirm destination/);
  assert.match(exportText(['route']),/1 of 12 complete/);
@@ -122,5 +122,15 @@ test('public travel copy and install metadata accurately describe enquiry-only r
  assert.match(html,/broader goods marketplace is planned/);
  assert.match(html,/12<\/h3>\s*<p>Trip readiness tasks/);
  assert.match(JSON.parse(read('manifest.json')).description,/No live booking or payment is confirmed/);
- assert.match(sw,/domislink-travel-shell-v7/);
+ assert.match(sw,/domislink-travel-shell-v8/);
 });
+
+ test('FAAN reminder is informational, localized, exportable and does not add identity fields or stored tasks',async()=>{
+ const {translator}=await import('../checklist-locale.mjs');
+ const official="https://faan.gov.ng/events/vpass-passenger-verification-system-faqs/";
+ const snippet=html.match(/<aside class="checklist-summary" id="vpass-reminder"[\s\S]*?<\/aside>/)[0];
+ assert.ok(snippet.includes(official));assert.doesNotMatch(snippet,/<(?:input|form|script)\b/);assert.match(snippet,/referrerpolicy="no-referrer"/);
+ for(const lang of ['en','fr','es']){const t=translator(lang);for(const k of ['title','notice','link']){assert.notEqual(t('vpass.'+k),'vpass.'+k);assert.ok(exportText([],t).includes(t('vpass.'+k)));}assert.ok(exportText([],t).includes(official));}
+ assert.equal(tasks.length,12);assert.deepEqual(decode(encode(['entry'])),['entry']);
+ assert.ok(exportText([],key=>key).includes('Flying within Nigeria? FAAN vPASS'));
+ });

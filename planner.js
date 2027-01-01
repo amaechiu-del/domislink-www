@@ -3,6 +3,13 @@
   const KEY = 'domislink-travel-checklist-v1';
   const tasks = Object.freeze([["route","Confirm destination and planned route"],["times","Check travel date, local times and transfers"],["terms","Check current provider terms and baggage allowance"],["documents","Check required documents and expiry privately"],["entry","Check official destination and transit requirements"],["budget","Review planned transport and accommodation costs"],["packing","Prepare essential clothing, chargers and adapters"],["medication","Pack your usual essentials and check permitted items"],["offline","Save essential directions and provider instructions for offline use"],["arrival","Plan the journey from your arrival point"],["contacts","Keep necessary emergency and provider contact details separately"],["final","Recheck departure details before leaving"]].map(([id,label])=>Object.freeze({id,label})));
   const ids = new Set(tasks.map(task=>task.id));
+  const VPASS_URL = 'https://faan.gov.ng/events/vpass-passenger-verification-system-faqs/';
+  const VPASS_EN = Object.freeze({"title":"Flying within Nigeria? FAAN vPASS","notice":"Passenger verification for scheduled domestic flights was announced to begin on 1 January 2027, initially in Lagos and Abuja. Confirm the current requirements at your departure airport with your airline. Enrol once using the official vPASS app or authorised airport enrolment. Do not enter identity details here.","link":"Read the official FAAN vPASS guidance"});
+  function vpassMessage(translate,key){
+    const name='vpass.'+key;
+    const value=translate?translate(name,{}):name;
+    return value===name||typeof value!=='string'||!value.trim()?VPASS_EN[key]:value;
+  }
   function decode(raw) {
     if (raw === null) return [];
     if (typeof raw !== 'string' || raw.length > 2048) throw Error('Invalid checklist');
@@ -25,7 +32,7 @@
   function exportText(done,translate=null) {
     const valid = new Set(decode(encode(done)));
     const msg=(k,values,fallback)=>translate?translate(k,values):fallback;
-    return 'DomisLink '+msg('heading',{},'Travel readiness checklist')+'\n'+msg('count',{done:valid.size,total:tasks.length},valid.size+' of '+tasks.length+' complete')+'\n\n'+
+    return 'DomisLink '+msg('heading',{},'Travel readiness checklist')+'\n'+msg('count',{done:valid.size,total:tasks.length},valid.size+' of '+tasks.length+' complete')+'\n\n'+vpassMessage(translate,'title')+'\n'+vpassMessage(translate,'notice')+'\n'+vpassMessage(translate,'link')+': '+VPASS_URL+'\n\n'+
       tasks.map(task=>(valid.has(task.id)?'[x] ':'[ ] ')+msg('tasks.'+task.id,{},task.label)).join('\n')+
       '\n\n'+msg('disclaimer',{},'Personal planning aid only. Completion does not confirm eligibility, bookings, travel requirements or payments. Check current official and provider information separately.')+'\n';
   }
@@ -102,6 +109,14 @@
       translate=module.translator(locale);
       root.lang=locale;picker.value=locale;
       nodes.forEach(node=>node.textContent=translate(node.dataset.travelMsg));
+      const reminder=root.querySelector('#vpass-reminder');
+      if(reminder){
+        const noticeNodes=[...reminder.querySelectorAll('[data-vpass-msg]')];
+        const keys=['title','notice','link'];
+        const complete=noticeNodes.length===3&&keys.every(key=>translate('vpass.'+key)!=='vpass.'+key);
+        reminder.lang=complete?locale:'en';
+        noticeNodes.forEach(node=>node.textContent=vpassMessage(complete?translate:null,node.dataset.vpassMsg.slice(6)));
+      }
       labels.forEach((label,index)=>label.textContent=translate('tasks.'+tasks[index].id));
       languageStatus.textContent=persistent?translate('languageScope'):translate('languageTemporary');
       render(checklist.snapshot(),currentNotice);
