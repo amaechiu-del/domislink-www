@@ -1,32 +1,13 @@
-# domislink-www
+# DomisLink Travel
 
-A static landing page / PWA for DomisLink.
+Existing public entry point: https://travel.domislink.com/ (Cloudflare Pages project `domislink-www`).
 
-## Quick start
+The static PWA links to the existing flight platform at https://airticket.domislink.com/ and OneLink at https://domislink.com/. No booking, payments, customer records or supplier calls occur on this landing page.
 
-- Preview locally: open index.html in a browser.
-- Optional (recommended): run a simple local static server to test PWA features:
-  - Install a static server: npm i -g serve
-  - Run: serve .
+## Verification
 
-## Deployment
+Run `node --test tests/travel.test.cjs` (Node 22+). Serve the root over localhost for mobile/browser testing. Only the local public shell is eligible for offline fallback; live flight availability and booking depend on the separate online application.
 
-This repository is configured to deploy to GitHub Pages automatically on push to the default branch via GitHub Actions. The workflow publishes the repository root by default. If you later add a build step (e.g., a framework that outputs to ./dist), update the workflow to upload that folder instead.
+## Release
 
-## Development notes
-
-- No package.json found: this looks like a plain static site. If you convert to a Node-based build (Vite/React/etc.), add package.json with scripts:
-  - "build": "your-build-command"
-
-## Contributing
-
-1. Fork the repository.
-2. Create a branch for your change: git checkout -b feat/something
-3. Make changes, commit, and open a PR against the main branch.
-
-## Next steps after merging
-
-- Verify GitHub Pages settings under Settings → Pages and confirm the site is published.
-- Add a LICENSE file if you want to open-source the project (MIT added in this branch by default).
-- Optionally connect the repo to Vercel/Netlify for preview deploys.
-
+The existing Cloudflare Pages project is the deployment target; existing Cloudflare Git deployment settings must be verified before production publication. The legacy GitHub Pages workflow is validation-only to avoid a competing host/domain publication. No DNS, tokens, account configuration or private backend are changed. The pre-existing CNAME file is retained until its separate historical GitHub Pages configuration can be reviewed.
