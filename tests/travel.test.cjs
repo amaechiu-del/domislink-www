@@ -67,7 +67,7 @@ test('fixed checklist HTML, export and public offline cache agree exactly',()=>{
  const ids=[...html.matchAll(/data-checklist-id="([^"]+)"/g)].map(m=>m[1]);
  assert.deepEqual(ids,tasks.map(t=>t.id));
  for(const task of tasks)assert.ok(html.includes(task.label));
- assert.match(html,/src="\/planner.js\?v=vpass20270101" defer/);assert.match(sw,/'\/planner.js'/);
+ assert.match(html,/src="\/planner.js\?v=locale20270101" defer/);assert.match(sw,/'\/planner.js'/);
  assert.match(html,/Only checkmarks and your checklist language choice are stored/);assert.doesNotMatch(read('planner.js'),/\bfetch\s*\(|navigator\.sendBeacon/);
  assert.match(exportText(['route']),/\[x\] Confirm destination/);
  assert.match(exportText(['route']),/1 of 12 complete/);
@@ -108,6 +108,11 @@ test('exact Registry SDK pins and all three app-owned translations are complete'
  const {report,localeFor,translator}=await import('../checklist-locale.mjs');
  assert.equal(report.ready,true);assert.deepEqual(report.supportedLocales,['en','fr','es']);
  assert.equal(localeFor('unsupported'),'en');
+ assert.equal(localeFor(null,['fr-CA','en-US']),'fr');
+ assert.equal(localeFor(null,['de-DE','es-MX','en']),'es');
+ assert.equal(localeFor('en',['fr-CA']),'en');
+ assert.equal(localeFor(null,['ar-EG']),'en');
+ assert.equal(localeFor(null,['invalid,fr','en']),'en');
  assert.equal(exportText(['route'],translator('en')),exportText(['route']));
  assert.match(exportText(['route'],translator('fr')),/1 sur 12 terminées/);
  assert.match(exportText(['route'],translator('es')),/1 de 12 completadas/);
@@ -122,7 +127,7 @@ test('public travel copy and install metadata accurately describe enquiry-only r
  assert.match(html,/broader goods marketplace is planned/);
  assert.match(html,/12<\/h3>\s*<p>Trip readiness tasks/);
  assert.match(JSON.parse(read('manifest.json')).description,/No live booking or payment is confirmed/);
- assert.match(sw,/domislink-travel-shell-v8/);
+ assert.match(sw,/domislink-travel-shell-v9/);
 });
 
  test('FAAN reminder is informational, localized, exportable and does not add identity fields or stored tasks',async()=>{

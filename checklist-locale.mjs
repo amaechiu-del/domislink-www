@@ -1,4 +1,4 @@
-import {createTranslator,resolveLocale} from './vendor/locales.mjs';
+import {createTranslator,matchSupportedLocale} from './vendor/locales.mjs';
 import {auditLocaleBundles} from './vendor/locale-bundles.mjs';
 const tasks = (route,times,terms,documents,entry,budget,packing,medication,offline,arrival,contacts,final)=>({route,times,terms,documents,entry,budget,packing,medication,offline,arrival,contacts,final});
 const bundles={
@@ -8,5 +8,14 @@ es:{vpass:{"title":"¿Vuelo nacional en Nigeria? FAAN vPASS","notice":"Se anunci
 };
 export const report=auditLocaleBundles({defaultLocale:'en',plannedLocales:['en','fr','es'],bundles,reviewedLocales:['en','fr','es']});
 if(!report.ready)throw Error('Incomplete checklist language bundle');
-export function localeFor(value){return resolveLocale({preferredLocale:value,supportedLocales:report.supportedLocales,defaultLocale:'en'});}
+export function localeFor(value,browserLanguages=[]){
+  // A saved explicit choice wins. Browser preferences are only a local default;
+  // unsupported/unreviewed locales never become available through negotiation.
+  const candidates=[value,...(Array.isArray(browserLanguages)?browserLanguages.slice(0,40):[])];
+  for(const candidate of candidates){
+    const matched=matchSupportedLocale(candidate,report.supportedLocales);
+    if(matched)return matched;
+  }
+  return report.defaultLocale;
+}
 export function translator(locale){return createTranslator({messages:bundles[locale],fallbackMessages:bundles.en});}

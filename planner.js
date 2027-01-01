@@ -102,10 +102,10 @@
   if(picker&&panel&&languageStatus&&labels.every(Boolean)&&nodes.length===9)import('/checklist-locale.mjs').then(module=>{
     if(!module.report.ready)return;
     const PREF='domislink-travel-checklist-locale-v1';
-    let preference='en',persistent=true;
-    try{preference=storage.getItem(PREF)||'en';}catch{persistent=false;}
+    let preference=null,persistent=true;
+    try{preference=storage.getItem(PREF);}catch{persistent=false;}
     function apply(value){
-      const locale=module.localeFor(value);
+      const locale=module.localeFor(value,navigator.languages?.length?navigator.languages:[navigator.language]);
       translate=module.translator(locale);
       root.lang=locale;picker.value=locale;
       nodes.forEach(node=>node.textContent=translate(node.dataset.travelMsg));
