@@ -22,11 +22,12 @@
     if (checked) next.add(id); else next.delete(id);
     return tasks.filter(task=>next.has(task.id)).map(task=>task.id);
   }
-  function exportText(done) {
+  function exportText(done,translate=null) {
     const valid = new Set(decode(encode(done)));
-    return 'DomisLink Travel readiness checklist\n'+valid.size+' of '+tasks.length+' complete\n\n'+
-      tasks.map(task=>(valid.has(task.id)?'[x] ':'[ ] ')+task.label).join('\n')+
-      '\n\nPersonal planning aid only. Completion does not confirm eligibility, bookings, travel requirements or payments. Check current official and provider information separately.\n';
+    const msg=(k,values,fallback)=>translate?translate(k,values):fallback;
+    return 'DomisLink '+msg('heading',{},'Travel readiness checklist')+'\n'+msg('count',{done:valid.size,total:tasks.length},valid.size+' of '+tasks.length+' complete')+'\n\n'+
+      tasks.map(task=>(valid.has(task.id)?'[x] ':'[ ] ')+msg('tasks.'+task.id,{},task.label)).join('\n')+
+      '\n\n'+msg('disclaimer',{},'Personal planning aid only. Completion does not confirm eligibility, bookings, travel requirements or payments. Check current official and provider information separately.')+'\n';
   }
   // This controller stores only fixed item IDs. It never reads/writes another key.
   function createChecklist(storage) {
@@ -61,27 +62,55 @@
   if(!progress||!count||!status||!download||!reset||controls.length!==tasks.length||controls.some((input,index)=>input.dataset.checklistId!==tasks[index].id))return;
   const storage={getItem:key=>window.localStorage.getItem(key),setItem:(key,value)=>window.localStorage.setItem(key,value),removeItem:key=>window.localStorage.removeItem(key)};
   const checklist=createChecklist(storage);
+  let translate=null, currentNotice='';
+  const msg=(key,values,fallback)=>translate?translate(key,values):fallback;
   function render(state,notice='') {
+    currentNotice=notice;
     const done=new Set(state.done);
     controls.forEach(input=>{input.checked=done.has(input.dataset.checklistId);input.disabled=false;});
     progress.max=tasks.length;progress.value=done.size;
-    count.textContent=done.size+' of '+tasks.length+' complete';
-    status.textContent=state.mode==='invalid'?'Stored checklist could not be read. It was left untouched; changes are for this visit only. Reset only if you want to clear it.':
-      state.mode==='session'?'Browser storage unavailable. Changes are for this visit only; download a copy if needed.':notice||'Checklist progress saved in this browser only.';
+    count.textContent=msg('count',{done:done.size,total:tasks.length},done.size+' of '+tasks.length+' complete');
+    status.textContent=state.mode==='invalid'?msg('invalid',{},'Stored checklist could not be read. It was left untouched; changes are for this visit only. Reset only if you want to clear it.'):
+      state.mode==='session'?msg('session',{},'Browser storage unavailable. Changes are for this visit only; download a copy if needed.'):notice==='cleared'?msg('cleared',{},'Checklist progress cleared in this browser.'):msg('saved',{},'Checklist progress saved in this browser only.');
     download.disabled=reset.disabled=false;
   }
   controls.forEach(input=>input.addEventListener('change',()=>render(checklist.change(input.dataset.checklistId,input.checked))));
   reset.addEventListener('click',()=>{
-    if(!window.confirm('Clear all checklist progress from this browser?'))return;
-    render(checklist.reset(),'Checklist progress cleared in this browser.');
+    if(!window.confirm(msg('confirm',{},'Clear all checklist progress from this browser?')))return;
+    render(checklist.reset(),'cleared');
   });
   download.addEventListener('click',()=>{
     const current=checklist.refresh();
     render(current);
-    const url=URL.createObjectURL(new Blob([exportText(current.done)],{type:'text/plain;charset=utf-8'}));
+    const url=URL.createObjectURL(new Blob([exportText(current.done,translate)],{type:'text/plain;charset=utf-8'}));
     const link=document.createElement('a');link.href=url;link.download='DomisLink-Travel-checklist.txt';document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
   window.addEventListener('storage',event=>{if(event.key===KEY||event.key===null)render(checklist.refresh());});
   render(checklist.snapshot());
+  // Localized checklist only. A stale shell or missing assets keeps English usable.
+  const picker=document.getElementById('checklist-language'),panel=document.getElementById('checklist-language-panel'),languageStatus=document.getElementById('checklist-language-status');
+  const labels=controls.map(input=>input.nextElementSibling);
+  const nodes=[...root.querySelectorAll('[data-travel-msg]')];
+  if(picker&&panel&&languageStatus&&labels.every(Boolean)&&nodes.length===9)import('/checklist-locale.mjs').then(module=>{
+    if(!module.report.ready)return;
+    const PREF='domislink-travel-checklist-locale-v1';
+    let preference='en',persistent=true;
+    try{preference=storage.getItem(PREF)||'en';}catch{persistent=false;}
+    function apply(value){
+      const locale=module.localeFor(value);
+      translate=module.translator(locale);
+      root.lang=locale;picker.value=locale;
+      nodes.forEach(node=>node.textContent=translate(node.dataset.travelMsg));
+      labels.forEach((label,index)=>label.textContent=translate('tasks.'+tasks[index].id));
+      languageStatus.textContent=persistent?translate('languageScope'):translate('languageTemporary');
+      render(checklist.snapshot(),currentNotice);
+    }
+    apply(preference);panel.hidden=false;picker.disabled=false;
+    picker.addEventListener('change',()=>{
+      const selected=module.localeFor(picker.value);
+      try{storage.setItem(PREF,selected);}catch{persistent=false;}
+      apply(selected);
+    });
+  }).catch(()=>{/* Existing English checklist remains available. */});
 })();

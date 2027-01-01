@@ -68,7 +68,7 @@ test('fixed checklist HTML, export and public offline cache agree exactly',()=>{
  assert.deepEqual(ids,tasks.map(t=>t.id));
  for(const task of tasks)assert.ok(html.includes(task.label));
  assert.match(html,/src="\/planner.js" defer/);assert.match(sw,/'\/planner.js'/);
- assert.match(html,/Only checkmarks are stored/);assert.doesNotMatch(read('planner.js'),/\bfetch\s*\(|navigator\.sendBeacon/);
+ assert.match(html,/Only checkmarks and your checklist language choice are stored/);assert.doesNotMatch(read('planner.js'),/\bfetch\s*\(|navigator\.sendBeacon/);
  assert.match(exportText(['route']),/\[x\] Confirm destination/);
  assert.match(exportText(['route']),/1 of 12 complete/);
  assert.match(exportText([]),/does not confirm eligibility, bookings/);
@@ -96,4 +96,19 @@ test('corrupt stored checklist is untouched until intentional reset, storage fai
  assert.deepEqual(fails.change('route',true),{done:['route'],mode:'session'});
  assert.deepEqual(fails.change('times',true),{done:['route','times'],mode:'session'});
  assert.deepEqual(fails.reset(),{done:[],mode:'session'});
+});
+
+test('exact Registry SDK pins and all three app-owned translations are complete',async()=>{
+ const {createHash}=require('node:crypto');
+ const pins={'locales.mjs':'bab9eadc5414b8dc8471ecca3cec03bcb3bb3b70','locale-bundles.mjs':'3f021fbfc808447a45e6266a74ed07ef513862fc'};
+ for(const [name,expected] of Object.entries(pins)){
+  const bytes=require('node:fs').readFileSync(require('node:path').join(__dirname,'../vendor',name));
+  assert.equal(createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),expected);
+ }
+ const {report,localeFor,translator}=await import('../checklist-locale.mjs');
+ assert.equal(report.ready,true);assert.deepEqual(report.supportedLocales,['en','fr','es']);
+ assert.equal(localeFor('unsupported'),'en');
+ assert.equal(exportText(['route'],translator('en')),exportText(['route']));
+ assert.match(exportText(['route'],translator('fr')),/1 sur 12 terminées/);
+ assert.match(exportText(['route'],translator('es')),/1 de 12 completadas/);
 });

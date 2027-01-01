@@ -689,6 +689,9 @@
         }
         /* Fixed, device-local travel checklist, usable without an account. */
         #travel-checklist {scroll-margin-top:6rem}
+        .checklist-language{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:1rem 0}
+        .checklist-language[hidden]{display:none}
+        .checklist-language select{font:inherit;min-height:44px;max-width:100%;background:var(--mars-card);color:inherit;border:1px solid var(--mars-border);border-radius:8px;padding:.5rem}
         .travel-planner {padding:4rem 2rem;max-width:1080px;margin:0 auto}
         .travel-planner .section-header{margin-bottom:1.5rem}
         .travel-planner h2 span{color:var(--mars-yellow)}
@@ -775,30 +778,31 @@
     </section>
     
     <!-- Local travel readiness planner: no account, purchase or API -->
-    <section class="travel-planner" id="travel-checklist" aria-labelledby="checklist-heading">
+    <section class="travel-planner" lang="en" id="travel-checklist" aria-labelledby="checklist-heading">
         <div class="section-header">
-            <h2 id="checklist-heading">Travel <span>readiness checklist</span></h2>
-            <p>Prepare before departure, then check off tasks as you complete them. This is a personal planning aid, not a booking or official eligibility check.</p>
+            <h2 id="checklist-heading" data-travel-msg="heading">Travel readiness checklist</h2>
+            <p data-travel-msg="intro">Prepare before departure, then check off tasks as you complete them. This is a personal planning aid, not a booking or official eligibility check.</p>
         </div>
+        <div class="checklist-language" hidden id="checklist-language-panel"><label for="checklist-language" data-travel-msg="language">Checklist language</label><select id="checklist-language" disabled><option value="en" lang="en">English</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option></select><small id="checklist-language-status" role="status" aria-live="polite"></small></div>
         <div class="checklist-summary">
             <label for="checklist-progress" id="checklist-count">0 of 12 complete</label>
             <progress id="checklist-progress" value="0" max="12">0 of 12</progress>
             <p id="checklist-status" role="status" aria-live="polite">Checklist available as a reference. Enable JavaScript to save progress on this device.</p>
         </div>
         <div class="checklist-grid">
-            <fieldset class="checklist-group"><legend>Plan ahead</legend>
+            <fieldset class="checklist-group"><legend data-travel-msg="groups.plan">Plan ahead</legend>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="route" disabled><span>Confirm destination and planned route</span></label>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="times" disabled><span>Check travel date, local times and transfers</span></label>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="terms" disabled><span>Check current provider terms and baggage allowance</span></label>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="documents" disabled><span>Check required documents and expiry privately</span></label>
             </fieldset>
-            <fieldset class="checklist-group"><legend>Prepare for travel</legend>
+            <fieldset class="checklist-group"><legend data-travel-msg="groups.prepare">Prepare for travel</legend>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="entry" disabled><span>Check official destination and transit requirements</span></label>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="budget" disabled><span>Review planned transport and accommodation costs</span></label>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="packing" disabled><span>Prepare essential clothing, chargers and adapters</span></label>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="medication" disabled><span>Pack your usual essentials and check permitted items</span></label>
             </fieldset>
-            <fieldset class="checklist-group"><legend>Departure and arrival</legend>
+            <fieldset class="checklist-group"><legend data-travel-msg="groups.arrival">Departure and arrival</legend>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="offline" disabled><span>Save essential directions and provider instructions for offline use</span></label>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="arrival" disabled><span>Plan the journey from your arrival point</span></label>
                 <label class="checklist-item"><input type="checkbox" data-checklist-id="contacts" disabled><span>Keep necessary emergency and provider contact details separately</span></label>
@@ -806,10 +810,10 @@
             </fieldset>
         </div>
         <div class="checklist-actions">
-            <button class="btn btn-primary" id="checklist-download" type="button" disabled>Download checklist</button>
-            <button class="btn btn-outline" id="checklist-reset" type="button" disabled>Reset checklist</button>
+            <button class="btn btn-primary" id="checklist-download" data-travel-msg="download" type="button" disabled>Download checklist</button>
+            <button class="btn btn-outline" id="checklist-reset" data-travel-msg="reset" type="button" disabled>Reset checklist</button>
         </div>
-        <p class="checklist-privacy">Only checkmarks are stored in this browser. No personal details, documents, reservations or payment information are requested or transmitted. Check current official and provider information independently.</p>
+        <p class="checklist-privacy" data-travel-msg="privacy">Only checkmarks and your checklist language choice are stored in this browser. No personal details, documents, reservations or payment information are requested or transmitted. Check current official and provider information independently.</p>
     </section>
     
     <!-- Products Section -->

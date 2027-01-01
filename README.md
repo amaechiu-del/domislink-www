@@ -15,3 +15,7 @@ The existing Cloudflare Pages project is the deployment target; existing Cloudfl
 ## Travel readiness checklist
 
 The Travel landing includes a fixed 12-item personal planning checklist, with progress, local checkmarks, explicit reset and a text download. No personal information, travel dates, documents, booking, fares, payment, provider calls or cloud records are collected by the checklist. The PWA shell caches only the public static files and offers offline access after a successful online visit. Completion is not an official travel or eligibility assessment.
+
+### Travel readiness checklist languages
+
+The existing checklist offers English, French and Spanish for its controls, 12 fixed task labels, status and explicit text download. The surrounding Travel page remains English; no travel advice, eligibility, bookings or external messaging is added. The existing `domislink-travel-checklist-v1` schema and IDs are unchanged; only the local preference key `domislink-travel-checklist-locale-v1` is added. The exact shared Registry SDK locale files from 62a2e11b03c16a0d5940e632c856935385c83c75 are pinned by tests. The v5 public-only shell caches the locale files. Old cached markup or missing locale modules keeps the English checklist working. Tests cover mobile layout, persisted progress, French/Spanish controls, offline localized download and mixed-shell fallback.
