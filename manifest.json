@@ -2,7 +2,7 @@
   "id": "/",
   "name": "DomisLink Travel",
   "short_name": "Travel",
-  "description": "Explore travel and public DomisLink services; bookings continue in DomisLink Flights.",
+  "description": "Prepare flight enquiries through AirTicket and use the personal trip checklist. No live booking or payment is confirmed.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

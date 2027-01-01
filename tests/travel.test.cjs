@@ -112,3 +112,15 @@ test('exact Registry SDK pins and all three app-owned translations are complete'
  assert.match(exportText(['route'],translator('fr')),/1 sur 12 terminées/);
  assert.match(exportText(['route'],translator('es')),/1 de 12 completadas/);
 });
+
+
+test('public travel copy and install metadata accurately describe enquiry-only release',()=>{
+ assert.doesNotMatch(html,/Search Flights|secure escrow payments|Secure Payments|24\/7|🏆 Certification/i);
+ assert.match(html,/Prepare and compare flight enquiry drafts through AirTicket/);
+ assert.match(html,/No live fare, booking, ticket or payment is confirmed/);
+ assert.match(html,/Aviation learning resources are planned/);
+ assert.match(html,/broader goods marketplace is planned/);
+ assert.match(html,/12<\/h3>\s*<p>Trip readiness tasks/);
+ assert.match(JSON.parse(read('manifest.json')).description,/No live booking or payment is confirmed/);
+ assert.match(sw,/domislink-travel-shell-v7/);
+});

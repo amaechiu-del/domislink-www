@@ -18,7 +18,15 @@ try{
  const context=await browser.newContext({viewport:{width:360,height:820},isMobile:true,hasTouch:true,acceptDownloads:true});
  const errors=[];const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  await context.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
- await page.goto(base);await page.getByRole('button',{name:'Open navigation'}).click();await page.getByRole('link',{name:'Checklist',exact:true}).click();
+ await page.goto(base);
+ const flightLinks=await page.locator('a[href="https://airticket.domislink.com"]').allTextContents();
+ assert.equal(flightLinks.length,4);
+ for (const label of flightLinks) assert.match(label,/enquiry/i);
+ assert.doesNotMatch((await page.locator('body').innerText()),/Search Flights|secure escrow|24\/7|Secure Payments|🏆 Certification/i);
+ assert.match(await page.locator('.hero-subtitle').textContent(),/Live fares, bookings, ticket issuance and payments are not available here/);
+ assert.equal(await page.getByRole('heading',{name:'Secure Payments'}).count(),0);
+ pass('all four AirTicket links and the visible hero describe enquiry-only capability');
+ await page.getByRole('button',{name:'Open navigation'}).click();await page.getByRole('link',{name:'Checklist',exact:true}).click();
  assert.equal(new URL(page.url()).hash,'#travel-checklist');assert.equal(await page.getByRole('heading',{name:'Travel readiness checklist'}).count(),1);
  await page.getByRole('checkbox',{name:'Confirm destination and planned route'}).check();
  await page.getByRole('checkbox',{name:'Check travel date, local times and transfers'}).check();
@@ -30,7 +38,7 @@ try{
  assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key),{schema:1,done:['route','times']});
  pass('reload persists only fixed item IDs');
  await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
- assert.deepEqual(await page.evaluate(async()=> (await (await caches.open('domislink-travel-shell-v6')).keys()).map(x=>{const url=new URL(x.url);return url.pathname+url.search}).sort()),expected.filter(x=>x!=='/sw.js').sort());
+ assert.deepEqual(await page.evaluate(async()=> (await (await caches.open('domislink-travel-shell-v7')).keys()).map(x=>{const url=new URL(x.url);return url.pathname+url.search}).sort()),expected.filter(x=>x!=='/sw.js').sort());
  await context.setOffline(true);await page.reload();await page.getByRole('checkbox',{name:'Review planned transport and accommodation costs'}).check();assert.equal(await page.locator('#checklist-count').textContent(),'3 of 12 complete');await page.reload();assert.equal(await page.locator('#checklist-count').textContent(),'3 of 12 complete');
  pass('public shell and checklist work offline, including save and reload');
  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Download checklist'}).click();const file=await dl;const content=readFileSync(await file.path(),'utf8');
