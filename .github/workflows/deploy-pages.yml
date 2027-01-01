@@ -18,4 +18,11 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/travel.test.cjs
-      - run: node --check app.js && node --check sw.js
+      - run: node --check app.js && node --check planner.js && node --check sw.js
+      - name: Install isolated portable browser
+        run: npm install --prefix "$RUNNER_TEMP/travel-browser" --no-audit --no-fund playwright-core@1.66.1 @sparticuz/chromium@143.0.4
+      - name: Verify actual responsive and offline planner
+        run: |
+          export TRAVEL_PLAYWRIGHT="$RUNNER_TEMP/travel-browser/node_modules/playwright-core/index.mjs"
+          export TRAVEL_CHROMIUM="$(node -e "require(process.env.RUNNER_TEMP+'/travel-browser/node_modules/@sparticuz/chromium').executablePath().then(console.log)")"
+          node tests/travel-planner-browser.mjs

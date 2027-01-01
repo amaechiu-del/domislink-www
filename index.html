@@ -687,6 +687,26 @@
             background: transparent;
             color: var(--mars-text-dim);
         }
+        /* Fixed, device-local travel checklist, usable without an account. */
+        #travel-checklist {scroll-margin-top:6rem}
+        .travel-planner {padding:4rem 2rem;max-width:1080px;margin:0 auto}
+        .travel-planner .section-header{margin-bottom:1.5rem}
+        .travel-planner h2 span{color:var(--mars-yellow)}
+        .travel-planner p,.checklist-privacy{color:#bcbcbc;line-height:1.5}
+        .checklist-summary{padding:1.2rem;border:1px solid var(--mars-border);border-radius:16px;background:var(--mars-card);margin-bottom:1rem}
+        .checklist-summary label{font-size:1.15rem;font-weight:700}
+        .checklist-summary progress{display:block;width:100%;height:1.1rem;margin:.65rem 0;accent-color:var(--mars-yellow)}
+        .checklist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:1rem}
+        .checklist-group{border:1px solid var(--mars-border);background:var(--mars-card);border-radius:16px;padding:1rem;min-width:0}
+        .checklist-group legend{font-weight:700;color:var(--mars-yellow);padding:0 .45rem;font-size:1.1rem}
+        .checklist-item{display:flex;align-items:center;gap:.75rem;padding:.55rem .2rem;min-height:48px;cursor:pointer;line-height:1.4}
+        .checklist-item input{flex:none;width:22px;height:22px;accent-color:var(--mars-yellow)}
+        .checklist-item input:focus-visible{outline:3px solid var(--mars-yellow);outline-offset:3px}
+        .checklist-item input:checked+span{color:#c5d8a0}
+        .checklist-actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:1.4rem 0 .7rem}
+        .checklist-actions button{min-height:48px}
+        .checklist-actions button:disabled{opacity:.55;cursor:not-allowed}
+        @media (max-width:768px){.travel-planner{padding:3rem 1rem}.checklist-actions button{width:100%}}
         /* Mobile controls, robust keyboard navigation and reduced-motion support. */
         .mobile-menu-btn, .pwa-banner button { min-width: 44px; min-height: 44px; }
         a:focus-visible, button:focus-visible { outline: 3px solid var(--mars-yellow); outline-offset: 4px; }
@@ -717,6 +737,7 @@
         
         <nav id="mainNav" aria-label="Main navigation">
             <a href="https://domislink.com/">OneLink</a>
+            <a href="#travel-checklist">Checklist</a>
             <a href="#products">Products</a>
             <a href="#about">About</a>
             <a href="#contact">Contact</a>
@@ -745,11 +766,50 @@
             <a href="#products" class="btn btn-outline">
                 Explore Products →
             </a>
+            <a href="#travel-checklist" class="btn btn-outline">Plan my trip ✓</a>
         </div>
         
         <div class="scroll-indicator">
             <span style="font-size:2rem;color:var(--mars-text-dim)">↓</span>
         </div>
+    </section>
+    
+    <!-- Local travel readiness planner: no account, purchase or API -->
+    <section class="travel-planner" id="travel-checklist" aria-labelledby="checklist-heading">
+        <div class="section-header">
+            <h2 id="checklist-heading">Travel <span>readiness checklist</span></h2>
+            <p>Prepare before departure, then check off tasks as you complete them. This is a personal planning aid, not a booking or official eligibility check.</p>
+        </div>
+        <div class="checklist-summary">
+            <label for="checklist-progress" id="checklist-count">0 of 12 complete</label>
+            <progress id="checklist-progress" value="0" max="12">0 of 12</progress>
+            <p id="checklist-status" role="status" aria-live="polite">Checklist available as a reference. Enable JavaScript to save progress on this device.</p>
+        </div>
+        <div class="checklist-grid">
+            <fieldset class="checklist-group"><legend>Plan ahead</legend>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="route" disabled><span>Confirm destination and planned route</span></label>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="times" disabled><span>Check travel date, local times and transfers</span></label>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="terms" disabled><span>Check current provider terms and baggage allowance</span></label>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="documents" disabled><span>Check required documents and expiry privately</span></label>
+            </fieldset>
+            <fieldset class="checklist-group"><legend>Prepare for travel</legend>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="entry" disabled><span>Check official destination and transit requirements</span></label>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="budget" disabled><span>Review planned transport and accommodation costs</span></label>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="packing" disabled><span>Prepare essential clothing, chargers and adapters</span></label>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="medication" disabled><span>Pack your usual essentials and check permitted items</span></label>
+            </fieldset>
+            <fieldset class="checklist-group"><legend>Departure and arrival</legend>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="offline" disabled><span>Save essential directions and provider instructions for offline use</span></label>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="arrival" disabled><span>Plan the journey from your arrival point</span></label>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="contacts" disabled><span>Keep necessary emergency and provider contact details separately</span></label>
+                <label class="checklist-item"><input type="checkbox" data-checklist-id="final" disabled><span>Recheck departure details before leaving</span></label>
+            </fieldset>
+        </div>
+        <div class="checklist-actions">
+            <button class="btn btn-primary" id="checklist-download" type="button" disabled>Download checklist</button>
+            <button class="btn btn-outline" id="checklist-reset" type="button" disabled>Reset checklist</button>
+        </div>
+        <p class="checklist-privacy">Only checkmarks are stored in this browser. No personal details, documents, reservations or payment information are requested or transmitted. Check current official and provider information independently.</p>
     </section>
     
     <!-- Products Section -->
@@ -999,5 +1059,6 @@
     </div>
     
     <script src="/app.js" defer></script>
+    <script src="/planner.js" defer></script>
 </body>
 </html>

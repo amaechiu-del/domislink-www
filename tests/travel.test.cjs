@@ -10,7 +10,7 @@ const html=read('index.html'), app=read('app.js'), sw=read('sw.js');
 test('HTML application scripts parse; no malformed inline script or broken control handler',()=>{
   assert.ok(!html.includes('<script>s"'));
   for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) new vm.Script(match[1]);
-  new vm.Script(app); new vm.Script(sw);
+  new vm.Script(app); new vm.Script(sw); new vm.Script(read('planner.js'));
   assert.match(html,/src="\/app.js" defer/);
   assert.doesNotMatch(html,/\bon(?:click|submit|change)=/);
 });
@@ -56,4 +56,44 @@ test('installation prompt cancellation or rejection cannot degrade navigation',a
  assert.ok(banner.classes.has('show'));await install.handlers.get('click')();assert.ok(!banner.classes.has('show'));assert.equal(install.disabled,false);
  events.get('beforeinstallprompt')({preventDefault(){}});close.handlers.get('click')();assert.ok(!banner.classes.has('show'));
  let prevented=false;events.get('beforeinstallprompt')({preventDefault(){prevented=true}});assert.equal(prevented,false);
+});
+
+const {KEY,tasks,decode,encode,toggle,exportText,createChecklist}=require('../planner.js');
+function storage(initial={}){
+ const values=new Map(Object.entries(initial));
+ return {values,getItem:key=>values.get(key)??null,setItem:(key,val)=>values.set(key,val),removeItem:key=>values.delete(key)};
+}
+test('fixed checklist HTML, export and public offline cache agree exactly',()=>{
+ const ids=[...html.matchAll(/data-checklist-id="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(ids,tasks.map(t=>t.id));
+ for(const task of tasks)assert.ok(html.includes(task.label));
+ assert.match(html,/src="\/planner.js" defer/);assert.match(sw,/'\/planner.js'/);
+ assert.match(html,/Only checkmarks are stored/);assert.doesNotMatch(read('planner.js'),/\bfetch\s*\(|navigator\.sendBeacon/);
+ assert.match(exportText(['route']),/\[x\] Confirm destination/);
+ assert.match(exportText(['route']),/1 of 12 complete/);
+ assert.match(exportText([]),/does not confirm eligibility, bookings/);
+});
+test('valid progress, unknown identifiers, malformed state and duplicate IDs are strictly checked',()=>{
+ assert.deepEqual(decode(null),[]);
+ assert.deepEqual(decode(encode(['arrival','route'])),['route','arrival']);
+ for(const raw of ['invalid','{}','null','[]', '{"schema":2,"done":[]}', '{"schema":1,"done":["unknown"]}', '{"schema":1,"done":["route","route"]}', '{"schema":1,"done":[],"private":"not allowed"}',' '.repeat(2049)])assert.throws(()=>decode(raw));
+ assert.throws(()=>toggle([],'invented',true));assert.throws(()=>toggle([],'route','true'));
+});
+test('two tabs merge against latest checklist state and reset touches only its own key',()=>{
+ const store=storage({otherApp:'preserve'}),a=createChecklist(store),b=createChecklist(store);
+ assert.equal(a.change('route',true).mode,'saved');
+ b.change('times',true);assert.deepEqual(a.refresh().done,['route','times']);
+ a.change('route',false);assert.deepEqual(b.refresh().done,['times']);
+ assert.equal(a.reset().mode,'saved');assert.equal(store.values.has(KEY),false);
+ assert.equal(store.values.get('otherApp'),'preserve');
+});
+test('corrupt stored checklist is untouched until intentional reset, storage failures stay session-only',()=>{
+ const malformed='broken bytes',store=storage({[KEY]:malformed,other:'preserve'}),c=createChecklist(store);
+ assert.equal(c.snapshot().mode,'invalid');assert.deepEqual(c.change('route',true),{done:['route'],mode:'invalid'});
+ assert.equal(store.values.get(KEY),malformed);c.reset();assert.equal(store.values.has(KEY),false);
+ assert.equal(store.values.get('other'),'preserve');
+ const fails=createChecklist({getItem:()=>null,setItem:()=>{throw Error('blocked')},removeItem:()=>{throw Error('blocked')}});
+ assert.deepEqual(fails.change('route',true),{done:['route'],mode:'session'});
+ assert.deepEqual(fails.change('times',true),{done:['route','times'],mode:'session'});
+ assert.deepEqual(fails.reset(),{done:[],mode:'session'});
 });
