@@ -127,7 +127,7 @@ test('public travel copy and install metadata accurately describe enquiry-only r
  assert.match(html,/broader goods marketplace is planned/);
  assert.match(html,/12<\/h3>\s*<p>Trip readiness tasks/);
  assert.match(JSON.parse(read('manifest.json')).description,/No live booking or payment is confirmed/);
- assert.match(sw,/domislink-travel-shell-v9/);
+ assert.match(sw,/domislink-travel-shell-v10/);
 });
 
  test('FAAN reminder is informational, localized, exportable and does not add identity fields or stored tasks',async()=>{
@@ -139,3 +139,22 @@ test('public travel copy and install metadata accurately describe enquiry-only r
  assert.equal(tasks.length,12);assert.deepEqual(decode(encode(['entry'])),['entry']);
  assert.ok(exportText([],key=>key).includes('Flying within Nigeria? FAAN vPASS'));
  });
+
+test('partner search uses the approved exact embed, explicit page-local consent, and no cached third-party activity',()=>{
+ const partner=read('flight-search.html'), loader=read('partner-search.js'), headers=read('_headers');
+ assert.match(html,/href="\/flight-search"/);
+ assert.match(partner,/Affiliate disclosure/);
+ assert.match(partner,/id="tpwl-search"/);assert.match(partner,/id="tpwl-tickets"/);
+ assert.doesNotMatch(partner,/https:\/\/tpwdgt\.com/);
+ assert.match(loader,/button\.addEventListener\('click'/);
+ assert.match(loader,/https:\/\/tpwdgt\.com\/wl_web\/main\.js\?wl_id=26828/);
+ assert.match(loader,/location\.replace\(location\.pathname\)/);
+ assert.doesNotMatch(loader,/localStorage|sessionStorage|document\.cookie|sendBeacon/);
+ assert.doesNotMatch(sw,/tpwdgt|flight-search|partner-search/);
+ for(const match of headers.matchAll(/\/flight-search(?:\.html)?\n\s+Content-Security-Policy: ([^\n]+)/g)){
+  assert.match(match[1],/sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox/);
+  assert.doesNotMatch(match[1],/allow-same-origin|allow-top-navigation/);
+ }
+ assert.equal((headers.match(/Content-Security-Policy: sandbox /g)||[]).length,2);
+ new vm.Script(loader);
+});

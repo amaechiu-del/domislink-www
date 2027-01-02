@@ -10,3 +10,14 @@
 
 /sw.js
   Cache-Control: public, max-age=0, must-revalidate
+
+/flight-search
+  Content-Security-Policy: sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox; base-uri 'none'; object-src 'none'; frame-ancestors 'none'
+  Cache-Control: no-store
+
+/flight-search.html
+  Content-Security-Policy: sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox; base-uri 'none'; object-src 'none'; frame-ancestors 'none'
+  Cache-Control: no-store
+
+/partner-search.js
+  Cache-Control: public, max-age=0, must-revalidate

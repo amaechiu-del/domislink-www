@@ -52,7 +52,7 @@ try{
  assert.deepEqual(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key),{schema:1,done:['route','times']});
  pass('reload persists only fixed item IDs');
  await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
- assert.deepEqual(await page.evaluate(async()=> (await (await caches.open('domislink-travel-shell-v9')).keys()).map(x=>{const url=new URL(x.url);return url.pathname+url.search}).sort()),expected.filter(x=>x!=='/sw.js').sort());
+ assert.deepEqual(await page.evaluate(async()=> (await (await caches.open('domislink-travel-shell-v10')).keys()).map(x=>{const url=new URL(x.url);return url.pathname+url.search}).sort()),expected.filter(x=>x!=='/sw.js').sort());
  await context.setOffline(true);await page.reload();await page.getByRole('checkbox',{name:'Review planned transport and accommodation costs'}).check();assert.equal(await page.locator('#checklist-count').textContent(),'3 of 12 complete');await page.reload();assert.equal(await page.locator('#checklist-count').textContent(),'3 of 12 complete');
  pass('public shell and checklist work offline, including save and reload');
  const dl=page.waitForEvent('download');await page.getByRole('button',{name:'Download checklist'}).click();const file=await dl;const content=readFileSync(await file.path(),'utf8');
