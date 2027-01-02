@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner flight comparison | DomisLink Travel</title>
+<meta name="description" content="Compare flight offers through Travelpayouts after you choose to enable its search tool.">
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#17233b;background:#f4f7fc}*{box-sizing:border-box}body{margin:0;overflow-wrap:anywhere}main,header{max-width:1150px;margin:auto;padding:16px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}a{color:#1748b4}h1{font-size:clamp(1.6rem,4vw,2.6rem);margin:0 0 12px}.card{background:white;padding:clamp(16px,4vw,28px);border:1px solid #dbe3f0;border-radius:20px;box-shadow:0 4px 16px #17233b0b;margin-bottom:14px}p{line-height:1.55}button,.action{font:inherit;font-weight:650;display:inline-block;min-height:48px;padding:12px 18px;border:1px solid #1644b3;border-radius:12px;color:white;background:#1644b3;cursor:pointer}button:disabled{opacity:.65;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #ef8500;outline-offset:3px}.secondary{background:white;color:#1748b4}.actions{display:flex;flex-wrap:wrap;gap:10px}small{display:block;color:#425470}#tpwl-search,#tpwl-tickets{max-width:100%;min-width:0}#search-area{min-width:0}#status{font-weight:600}footer{padding:12px;max-width:1150px;margin:auto} [hidden]{display:none!important}
+</style>
+<script defer src="/partner-search.js"></script>
+</head>
+<body>
+<header><a href="/">← DomisLink Travel</a><a href="https://airticket.domislink.com">Prepare a flight enquiry</a></header>
+<main>
+<section class="card" id="disclosure">
+<h1>Compare partner flight offers</h1>
+<p>Powered by Travelpayouts. Search can display third-party flight offers; you may also see accommodation suggestions. Fares and availability can change. You complete any booking and payment with the selected travel provider, not DomisLink.</p>
+<p><strong>Affiliate disclosure:</strong> DomisLink may earn a commission on eligible completed bookings. The search provider may use cookies or tracking and receive your network and search information. No provider request is made until you choose to load the tool. Read the <a href="https://support.travelpayouts.com/hc/en-us/articles/360004121052-Privacy-Policy" target="_blank" rel="noopener noreferrer">partner privacy policy</a> and <a href="https://support.travelpayouts.com/hc/en-us/articles/360004121072" target="_blank" rel="noopener noreferrer">cookie policy</a>.</p>
+<div class="actions"><button id="enable" type="button">Allow and load partner search</button><button id="stop" type="button" class="secondary" hidden>Stop partner search</button><a class="action secondary" href="https://airticket.domislink.com">Use enquiry planner instead</a></div>
+<p id="status" role="status" aria-live="polite">Partner search not loaded. An internet connection is required.</p>
+<noscript><p>Search needs JavaScript. You can still use the enquiry planner link.</p></noscript>
+</section>
+<section id="search-area" class="card" aria-label="Partner search and results" hidden><div id="tpwl-search"></div><div id="tpwl-tickets"></div></section>
+</main>
+<footer><small>DomisLink Travel | Supplier metasearch, not ticket issuance, a reservation guarantee or DomisLink checkout.</small></footer>
+</body>
+</html>

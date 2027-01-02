@@ -26,3 +26,5 @@ jobs:
           export TRAVEL_PLAYWRIGHT="$RUNNER_TEMP/travel-browser/node_modules/playwright-core/index.mjs"
           export TRAVEL_CHROMIUM="$(node -e "require(process.env.RUNNER_TEMP+'/travel-browser/node_modules/@sparticuz/chromium').executablePath().then(console.log)")"
           node tests/travel-planner-browser.mjs
+
+          node tests/travel-partner-browser.mjs
